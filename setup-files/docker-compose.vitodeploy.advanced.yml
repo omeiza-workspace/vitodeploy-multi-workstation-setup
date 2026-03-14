@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  vitodeploy:
+    image: vitodeploy/vito:latest
+    container_name: vitodeploy-app
+    ports:
+      - "8083:80"
+    environment:
+      # Basic VitoDeploy configuration
+      APP_KEY: ${APP_KEY:-base64:yBHBVCK4KbGhfhXhIhGyz4mTg+siOqWi/iAz3W0FqSk=}
+      APP_URL: ${APP_URL:-http://localhost:8083}
+      NAME: ${ADMIN_NAME:-admin}
+      EMAIL: ${ADMIN_EMAIL:-admin@localhost.local}
+      PASSWORD: ${ADMIN_PASSWORD:-password123}
+      DB_CONNECTION: sqlite
+      REDIS_HOST: redis
+      QUEUE_CONNECTION: redis
+      
+      # Auto-configuration environment variables
+      AUTO_CONFIG_VPS: ${AUTO_CONFIG_VPS:-false}
+      VPS_IP: ${VPS_IP}
+      VPS_USERNAME: ${VPS_USERNAME:-root}
+      VPS_PORT: ${VPS_PORT:-22}
+    volumes:
+      - vitodeploy_storage:/var/www/html/storage
+      - vitodeploy_plugins:/var/www/html/app/Vito/Plugins
+      - ./ssh_keys:/root/.ssh:rw
+    depends_on:
+      - redis
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  redis:
+    image: redis:alpine
+    container_name: vitodeploy-redis
+    volumes:
+      - vitodeploy_redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  vitodeploy_storage:
+    driver: local
+  vitodeploy_plugins:
+    driver: local
+  vitodeploy_redis_data:
+    driver: local

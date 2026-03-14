@@ -1,0 +1,6 @@
+vitodeploy_distribution/
+**/vitodeploy_management_key
+**/vps_key
+**/*.pem
+/setup-files/vitodeploy_management_key
+safe-keys/
